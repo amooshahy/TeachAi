@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>آزمایشگاه اسید باز دکتر عموشاهی</title>
+<style>
+  :root{
+    --bg:#0f1724;
+    --panel:#0b1220;
+    --muted:#9aa6b2;
+    --glass: rgba(255,255,255,0.03);
+    --accent:#6dd3ff;
+    --radius:12px;
+    --shadow: 0 6px 18px rgba(2,6,23,0.8);
+    --acid-start: #ff4d4f;
+    --acid-end: #ff9b42;
+    --base-start: #3b82f6;
+    --base-end: #06b6a4;
+    --neutral: #8b5cf6;
+    --success:#22c55e;
+    --select-yellow: #ffd84d;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    background: linear-gradient(180deg,#031027 0%, #071126 100%);
+    color:#e6eef6;
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  }
+
+  .app{
+    max-width:1200px;
+    margin:28px auto;
+    padding:20px;
+    display:grid;
+    grid-template-columns: 380px 1fr;
+    gap:20px;
+  }
+
+  header.lab{ grid-column: 1 / -1; display:flex; align-items:center; gap:16px; padding:14px 18px; border-radius:var(--radius); background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); box-shadow: var(--shadow);} 
+  header.lab h1{ margin:0; font-size:20px; letter-spacing:0.2px; }
+  header.lab p{ margin:0; color:var(--muted); font-size:13px; }
+
+  .panel{ background:var(--panel); border-radius:var(--radius); padding:16px; box-shadow: var(--shadow); }
+
+  .controls{ display:flex; flex-direction:column; gap:12px; }
+
+  label{ font-size:13px; color:var(--muted); display:block; margin-bottom:6px; }
+
+  select,input[type=number], .row { width:100%; padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,0.04); background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00)); color:inherit; box-sizing:border-box; outline:none; }
+
+  /* کشویی‌ها: متن زرد روی پس‌زمینه تاریک */
+  select.styled-select{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    color: var(--select-yellow);
+    padding:10px 12px;
+    border-radius:10px;
+    -webkit-appearance:none;
+    appearance:none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--select-yellow) 50%), linear-gradient(135deg, var(--select-yellow) 50%, transparent 50%);
+    background-position: calc(100% - 18px) calc(1em + 2px), calc(100% - 13px) calc(1em + 2px);
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    font-weight:600;
+  }
+  select.styled-select option{ background: var(--panel); color:var(--select-yellow); }
+
+  .row{ display:flex; gap:8px; align-items:center; }
+  .small{ flex:1; }
+  .big{ flex:2; }
+
+  .slider{ -webkit-appearance:none; width:100%; height:10px; border-radius:10px; outline:none; margin-top:6px; }
+  .slider::-webkit-slider-thumb{ -webkit-appearance:none; width:18px;height:18px;border-radius:50%; background:linear-gradient(180deg,#fff,#ddd); box-shadow:0 3px 8px rgba(2,6,23,0.6); cursor:pointer; border:2px solid rgba(0,0,0,0.25);} 
+
+  .slider.acid{ background: linear-gradient(90deg,var(--acid-start),var(--acid-end)); }
+  .slider.base{ background: linear-gradient(90deg,var(--base-start),var(--base-end)); }
+  .slider.neutral{ background: linear-gradient(90deg,var(--neutral),#b9aef3); }
+
+  button.primary{ padding:10px 14px; border-radius:10px; border:0; cursor:pointer; font-weight:600; transition:all .18s ease; background:linear-gradient(90deg,var(--base-start),var(--base-end)); color:white; box-shadow:0 6px 20px rgba(3,37,65,0.45); }
+  button.primary:hover{ transform:translateY(-2px); filter:brightness(1.05); }
+
+  .meta{ display:flex; gap:10px; margin-top:6px; font-size:13px; color:var(--muted); }
+
+  .workspace{ display:flex; flex-direction:column; gap:12px; }
+
+  .chart-card{ display:flex; gap:12px; padding:14px; align-items:stretch; }
+
+  canvas{ width:100%; height:360px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.006)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.02); }
+
+  .info{ width:320px; display:flex; flex-direction:column; gap:10px; }
+  .box{ padding:10px; border-radius:10px; background:var(--glass); color:var(--muted); font-size:14px; }
+
+  .equation{ font-family: "Noto Sans Arabic", "Times New Roman", serif; background: linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.0)); padding:12px; border-radius:10px; font-size:15px; color:#fff; line-height:1.5; }
+
+  .result{ padding:12px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00)); }
+
+  .badge{ display:inline-block; padding:6px 10px; border-radius:999px; font-weight:600; font-size:13px; }
+  .acid-badge{ background: linear-gradient(90deg,var(--acid-start),var(--acid-end)); color:#1b0b00; }
+  .base-badge{ background: linear-gradient(90deg,var(--base-start),var(--base-end)); color:white; }
+  .neutral-badge{ background:linear-gradient(90deg,var(--neutral),#a8a0b9); color:white; }
+
+  footer.note{ grid-column:1/-1; text-align:right; color:var(--muted); font-size:12px; margin-top:6px; }
+
+  @media (max-width:980px){ .app{ grid-template-columns: 1fr; padding:12px; } .info{ width:100%; } }
+
+  .muted{ color:var(--muted); font-size:13px }
+  .val{ font-weight:700; font-size:16px; color:#fff }
+
+</style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="آزمایشگاه اسید باز دکتر عموشاهی">
+    <header class="lab">
+      <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,var(--acid-start),var(--base-start));display:flex;align-items:center;justify-content:center;font-weight:700;color:#071129">ع.د</div>
+      <div>
+        <h1>آزمایشگاه اسید باز دکتر عموشاهی</h1>
+        <p>شبیه‌سازی تعاملی تیتر کردن اسید با باز — انتخاب اسید، باز، تنظیم غلظت و حجم، مشاهده منحنی تیتر و محاسبات</p>
+      </div>
+    </header>
+
+    <!-- controls -->
+    <div class="panel controls" aria-hidden="false">
+      <div>
+        <label>انتخاب اسید (آنالیت)</label>
+        <div class="row">
+          <select id="acidSelect" class="styled-select" aria-label="انتخاب اسید">
+            <option value="HCl">هیدروکلریک اسید (HCl) — قوی</option>
+            <option value="H2SO4">سولفوریک اسید (H₂SO₄) — دی‌پروتیک</option>
+            <option value="HNO3">نیتریک اسید (HNO₃) — قوی</option>
+            <option value="H3PO4">فسفریک اسید (H₃PO₄) — سه‌پروتیک</option>
+            <option value="CH3COOH">اسید استیک (CH₃COOH) — ضعیف</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label>غلظت اسید (مولار، M)</label>
+        <div class="row">
+          <input id="acidConcRange" type="range" class="slider acid" min="0.001" max="1.000" step="0.001" value="0.100" aria-label="اسلایدر غلظت اسید">
+          <input id="acidConcNumber" type="number" class="small" min="0.001" max="5" step="0.0001" value="0.100" aria-label="عدد غلظت اسید">
+        </div>
+      </div>
+
+      <div>
+        <label>حجم محلول اسید (میلی‌لیتر)</label>
+        <div class="row">
+          <input id="acidVolRange" type="range" class="slider neutral" min="1" max="500" step="1" value="25" aria-label="اسلایدر حجم اسید">
+          <input id="acidVolNumber" type="number" class="small" min="1" max="1000" step="1" value="25" aria-label="عدد حجم اسید">
+        </div>
+      </div>
+
+      <hr style="opacity:0.06;border:none;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.02),transparent);margin:8px 0">
+
+      <div>
+        <label>انتخاب باز (تیترانت)</label>
+        <div class="row">
+          <select id="baseSelect" class="styled-select" aria-label="انتخاب باز">
+            <option value="NaOH">سدیم هیدروکسید (NaOH) — قوی</option>
+            <option value="KOH">پتاسیم هیدروکسید (KOH) — قوی</option>
+            <option value="Ca(OH)2">کلسیم هیدروکسید (Ca(OH)₂) — قوی (۲ OH⁻)</option>
+            <option value="NH3">آمونیاک (NH₃) — ضعیف</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label>غلظت باز (مولار، M)</label>
+        <div class="row">
+          <input id="baseConcRange" type="range" class="slider base" min="0.001" max="1.000" step="0.001" value="0.100" aria-label="اسلایدر غلظت باز">
+          <input id="baseConcNumber" type="number" class="small" min="0.001" max="5" step="0.0001" value="0.100" aria-label="عدد غلظت باز">
+        </div>
+      </div>
+
+      <div>
+        <label>حجم باز افزوده (میلی‌لیتر)</label>
+        <input id="baseVol" type="range" min="0" max="100" step="0.1" value="0" class="slider base" aria-label="اسلایدر حجم باز">
+        <div class="row" style="margin-top:8px;">
+          <div class="small muted">حجم افزوده: <span id="baseVolVal" class="val">0.0</span> mL</div>
+          <div class="small muted" style="text-align:left">pH: <span id="phVal" class="val">---</span></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        <button id="runBtn" class="primary">اجرای واکنش و رسم منحنی</button>
+        <button id="resetBtn" style="padding:10px 12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);cursor:pointer">بازنشانی</button>
+      </div>
+
+      <div class="meta" style="margin-top:6px">
+        <div>دمای محاسبات: 25 °C</div>
+        <div>ثابت یون آب Kw = 1×10⁻¹⁴</div>
+      </div>
+    </div>
+
+    <!-- workspace -->
+    <div class="workspace">
+      <div class="panel chart-card">
+        <canvas id="titrationChart" width="800" height="360" role="img" aria-label="منحنی تیتر pH بر حسب حجم باز افزوده"></canvas>
+        <div class="info">
+          <div class="box">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div class="muted">آنالیز</div>
+                <div id="summaryAcid" style="font-weight:700;margin-top:6px"></div>
+              </div>
+              <div>
+                <span id="acidBadge" class="badge acid-badge">اسید</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="muted">تیترانت</div>
+            <div id="summaryBase" style="font-weight:700;margin-top:6px"></div>
+            <div style="margin-top:8px"><span id="baseBadge" class="badge base-badge">باز</span></div>
+          </div>
+
+          <div class="result" id="finalResult"></div>
+        </div>
+      </div>
+
+      <!-- معادله دقیق واکنش: درج شده پایین‌تر از نمودار -->
+      <div class="panel" id="equationPanel">
+        <div class="equation" id="equationDisplay" aria-live="polite"></div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:700">مشخصات واکنش و نقاط مهم</div>
+          <div class="muted" id="eqInfo"></div>
+        </div>
+        <div style="margin-top:10px;color:var(--muted);font-size:14px" id="notes">
+          نمودار بر حسب حجم باز افزوده رسم می‌شود؛ خطوط عمودی نقطه‌های معادل و نیمه‌معادل را نشان می‌دهند.
+        </div>
+      </div>
+    </div>
+
+    <footer class="note">طراحی شده برای آموزش مفاهیم تیتر کردن — محاسبات با روش عددی و تعادل شیمیایی انجام می‌شود.</footer>
+  </div>
+
+<script>
+/* ثابت‌ها و داده‌ها */
+const Kw = 1e-14;
+
+const acids = {
+  "HCl": { name: "هیدروکلریک اسید (HCl)", formula: "HCl", protons: 1, Ka: [1e9], colorStart: "#ff4d4f", colorEnd: "#ff8a42" },
+  "H2SO4": { name: "سولفوریک اسید (H₂SO₄)", formula: "H2SO4", protons: 2, Ka: [1e6, 1.2e-2], colorStart: "#f03a17", colorEnd: "#ff9b42" },
+  "HNO3": { name: "نیتریک اسید (HNO₃)", formula: "HNO3", protons: 1, Ka: [1e9], colorStart: "#ff3b30", colorEnd: "#ff7a4d" },
+  "H3PO4": { name: "فسفریک اسید (H₃PO₄)", formula: "H3PO4", protons: 3, Ka: [7.08e-3, 6.31e-8, 4.47e-13], colorStart: "#ff6233", colorEnd: "#ffa14f" },
+  "CH3COOH": { name: "اسید استیک (CH₃COOH)", formula: "CH3COOH", protons: 1, Ka: [1.74e-5], colorStart: "#ff6b6b", colorEnd: "#ffb27a" }
+};
+
+const bases = {
+  "NaOH": { name: "سدیم هیدروکسید (NaOH)", formula: "NaOH", OH_per_mol: 1, strong: true, cation: { formula: "Na", charge: 1 }, colorStart: "#2f80ed", colorEnd: "#06b6a4" },
+  "KOH": { name: "پتاسیم هیدروکسید (KOH)", formula: "KOH", OH_per_mol: 1, strong: true, cation: { formula: "K", charge: 1 }, colorStart: "#2563eb", colorEnd: "#06b6a4" },
+  "Ca(OH)2": { name: "کلسیم هیدروکسید (Ca(OH)₂)", formula: "Ca(OH)2", OH_per_mol: 2, strong: true, cation: { formula: "Ca", charge: 2 }, colorStart: "#1e40af", colorEnd: "#06b6a4" },
+  "NH3": { name: "آمونیاک (NH₃)", formula: "NH3", OH_per_mol: 1, strong: false, Kb: 1.8e-5, cation: { formula: "NH4", charge: 1 }, colorStart: "#60a5fa", colorEnd: "#34d399" }
+};
+
+/* نام‌های نمک‌های استاندارد برای نمایش (خنثی‌سازی کامل) */
+const saltMap = {
+  HCl: {
+    NaOH: 'NaCl', KOH: 'KCl', 'Ca(OH)2': 'CaCl₂', NH3: 'NH₄Cl'
+  },
+  HNO3: {
+    NaOH: 'NaNO₃', KOH: 'KNO₃', 'Ca(OH)2': 'Ca(NO₃)₂', NH3: 'NH₄NO₃'
+  },
+  CH3COOH: {
+    NaOH: 'CH₃COONa', KOH: 'CH₃COOK', 'Ca(OH)2': 'Ca(CH₃COO)₂', NH3: 'NH₄CH₃COO'
+  },
+  H2SO4: {
+    NaOH: 'Na₂SO₄', KOH: 'K₂SO₄', 'Ca(OH)2': 'CaSO₄', NH3: '(NH₄)₂SO₄'
+  },
+  H3PO4: {
+    NaOH: 'Na₃PO₄', KOH: 'K₃PO₄', 'Ca(OH)2': 'Ca₃(PO₄)₂', NH3: '(NH₄)₃PO₄'
+  }
+};
+
+function $(id){ return document.getElementById(id); }
+
+/* UI refs */
+const acidSelect = $('acidSelect');
+const baseSelect = $('baseSelect');
+const acidConcRange = $('acidConcRange');
+const acidConcNumber = $('acidConcNumber');
+const acidVolRange = $('acidVolRange');
+const acidVolNumber = $('acidVolNumber');
+const baseConcRange = $('baseConcRange');
+const baseConcNumber = $('baseConcNumber');
+const baseVol = $('baseVol');
+const baseVolVal = $('baseVolVal');
+const phVal = $('phVal');
+const runBtn = $('runBtn');
+const resetBtn = $('resetBtn');
+const equationDisplay = $('equationDisplay');
+const summaryAcid = $('summaryAcid');
+const summaryBase = $('summaryBase');
+const acidBadge = $('acidBadge');
+const baseBadge = $('baseBadge');
+const finalResult = $('finalResult');
+const titrationChart = $('titrationChart');
+const eqInfo = $('eqInfo');
+let chartCtx = titrationChart.getContext('2d');
+
+/* همگام‌سازی اسلایدرها و ورودی‌های عددی */
+acidConcRange.addEventListener('input', ()=>{ acidConcNumber.value = Number(acidConcRange.value).toFixed(3); updateSummaries(); computeAndDraw(); });
+acidConcNumber.addEventListener('input', ()=>{ let v = Number(acidConcNumber.value); if(isNaN(v) || v<=0) v=0.001; acidConcRange.value = v; updateSummaries(); computeAndDraw(); });
+
+acidVolRange.addEventListener('input', ()=>{ acidVolNumber.value = Number(acidVolRange.value).toFixed(0); updateSummaries(); computeAndDraw(); });
+acidVolNumber.addEventListener('input', ()=>{ let v = Number(acidVolNumber.value); if(isNaN(v) || v<1) v=1; acidVolRange.value = v; updateSummaries(); computeAndDraw(); });
+
+baseConcRange.addEventListener('input', ()=>{ baseConcNumber.value = Number(baseConcRange.value).toFixed(3); updateSummaries(); computeAndDraw(); });
+baseConcNumber.addEventListener('input', ()=>{ let v = Number(baseConcNumber.value); if(isNaN(v) || v<=0) v=0.001; baseConcRange.value = v; updateSummaries(); computeAndDraw(); });
+
+baseVol.addEventListener('input', ()=>{ baseVolVal.textContent = Number(baseVol.value).toFixed(1); computePointOnly(); });
+
+function updateSummaries(){
+  const akey = acidSelect.value; const bkey = baseSelect.value; const a = acids[akey]; const b = bases[bkey];
+  summaryAcid.textContent = `${a.name} — ${Number(acidConcRange.value).toFixed(3)} M ، ${Number(acidVolRange.value).toFixed(0)} mL`;
+  summaryBase.textContent = `${b.name} — ${Number(baseConcRange.value).toFixed(3)} M`;
+  acidBadge.textContent = (a.protons>1)?`اسید (${a.protons}−پروتیک)`:'اسید';
+  baseBadge.textContent = b.strong? 'باز (قوی)' : 'باز (ضعیف)';
+}
+updateSummaries();
+
+resetBtn.addEventListener('click', ()=>{
+  acidSelect.value = 'CH3COOH'; baseSelect.value = 'NaOH';
+  acidConcRange.value = '0.100'; acidConcNumber.value = '0.100'; acidVolRange.value = '25'; acidVolNumber.value='25';
+  baseConcRange.value = '0.100'; baseConcNumber.value='0.100'; baseVol.value='0'; baseVolVal.textContent='0.0';
+  updateSummaries(); computeAndDraw();
+});
+
+runBtn.addEventListener('click', ()=>{ computeAndDraw(true); });
+
+/* توابع کمکی شیمیایی */
+function mLtoL(x){ return x/1000; }
+function gcd(a,b){ a = Math.abs(a); b = Math.abs(b); if(!b) return a; return gcd(b, a%b); }
+
+function computeSystem(){
+  const akey = acidSelect.value; const bkey = baseSelect.value; const a = acids[akey]; const b = bases[bkey];
+  const Ca = Math.max(1e-12, parseFloat(acidConcRange.value));
+  const Va_mL = Math.max(1e-6, parseFloat(acidVolRange.value)); const Va = mLtoL(Va_mL);
+  const Cb = Math.max(1e-12, parseFloat(baseConcRange.value));
+  const n_acid_mol = Ca * Va; const OH_per_base = b.OH_per_mol || 1; const V_eq = [];
+  for(let k=1;k<=a.protons;k++){ const moles_needed = n_acid_mol * k; const base_moles_required = moles_needed / OH_per_base; const V_L = base_moles_required / Cb; V_eq.push(V_L*1000); }
+  return { akey,bkey,a,b,Ca,Va,n_acid_mol,Cb,OH_per_base:OH_per_base,V_eq };
+}
+
+/* محاسبه pH عددی برای یک حجم خاص باز افزوده — روش عددی و تعادل */
+function alphaFractions(KaArray, H){
+  const n = KaArray.length;
+  if(n===1){
+    const Ka = KaArray[0];
+    const denom = H + Ka;
+    return [ H/denom, Ka/denom ];
+  } else if(n===2){
+    const Ka1=KaArray[0], Ka2=KaArray[1];
+    const denom = H*H + Ka1*H + Ka1*Ka2;
+    return [ (H*H)/denom, (Ka1*H)/denom, (Ka1*Ka2)/denom ];
+  } else if(n===3){
+    const Ka1=KaArray[0], Ka2=KaArray[1], Ka3=KaArray[2];
+    const denom = H*H*H + Ka1*H*H + Ka1*Ka2*H + Ka1*Ka2*Ka3;
+    return [ (H*H*H)/denom, (Ka1*H*H)/denom, (Ka1*Ka2*H)/denom, (Ka1*Ka2*Ka3)/denom ];
+  } else {
+    const Ka = KaArray[0]||1e-5;
+    const denom = H + Ka;
+    return [ H/denom, Ka/denom ];
+  }
+}
+
+function computePH_for_volume(Vb_mL){
+  const sys = computeSystem();
+  const { a,b, n_acid_mol, Va, Cb } = sys;
+  const Vb = mLtoL(Number(Vb_mL));
+  const n_base_mol = Cb * Vb;
+  let equivalents_OH = n_base_mol * (b.strong ? (b.OH_per_mol||1) : 1);
+  if(b.formula === 'NH3') equivalents_OH = n_base_mol;
+  const total_protons = n_acid_mol * a.protons;
+  const reacted_protons = Math.min(equivalents_OH, total_protons);
+  const external_OH_moles = Math.max(0, equivalents_OH - reacted_protons);
+  const V_total = Va + Vb;
+  const C_total = (n_acid_mol) / V_total;
+
+  let cations = [];
+  if(b.strong){
+    const c = b.cation;
+    cations.push({ charge: c.charge, conc: n_base_mol / V_total });
+  } else {
+    const c = b.cation; // NH4+
+    const nh4_mol = reacted_protons;
+    cations.push({ charge: c.charge, conc: nh4_mol / V_total });
+  }
+
+  const KaArray = a.Ka.slice();
+  const external_OH_conc = external_OH_moles / V_total;
+
+  function f(H){
+    const cationSum = cations.reduce((s,c)=> s + c.charge * c.conc, 0);
+    const OH_from_water = Kw / H;
+    const alphas = alphaFractions(KaArray, H);
+    let negPerMolecule = 0;
+    if(alphas.length===2){
+      negPerMolecule = alphas[1]*1;
+    } else if(alphas.length===3){
+      negPerMolecule = alphas[1]*1 + alphas[2]*2;
+    } else if(alphas.length===4){
+      negPerMolecule = alphas[1]*1 + alphas[2]*2 + alphas[3]*3;
+    } else {
+      negPerMolecule = alphas.slice(1).reduce((s,v,i)=> s + (i+1)*v, 0);
+    }
+    const anionChargeConc = C_total * negPerMolecule;
+    return H + cationSum - OH_from_water - external_OH_conc - anionChargeConc;
+  }
+
+  // حدها و بایسکشن در فضای لگاریتمی
+  let low = 1e-14, high = 1;
+  let f_low = f(low), f_high = f(high);
+  for(let i=0;i<60 && f_low*f_high>0;i++){
+    low = Math.max(1e-20, low/10);
+    high = Math.min(1e2, high*10);
+    f_low = f(low); f_high = f(high);
+  }
+  if(f_low * f_high > 0){
+    // fallback به خنثی
+    return 7.00;
+  }
+  let lo = low, hi = high, mid = lo;
+  for(let i=0;i<80;i++){
+    mid = Math.sqrt(lo*hi);
+    const fm = f(mid);
+    if(Math.abs(fm) < 1e-12) break;
+    if(f_low * fm <= 0){
+      hi = mid; f_high = fm;
+    } else {
+      lo = mid; f_low = fm;
+    }
+  }
+  const Hsol = mid;
+  return -Math.log10(Hsol);
+}
+
+/* تولید منحنی pH */
+function computeCurve(){
+  const sys = computeSystem();
+  const { V_eq } = sys;
+  const lastEq = V_eq[V_eq.length-1] || 10;
+  const xmax = Math.max( Math.min(2*lastEq, 1000), lastEq*1.25, 50 );
+  const points = [];
+  const steps = 180;
+  for(let i=0;i<=steps;i++){
+    const v = xmax * i / steps;
+    const pH = computePH_for_volume(v);
+    points.push({ v, pH });
+  }
+  return { points, V_eq };
+}
+
+/* ساخت معادلهٔ موازنه‌شدهٔ کتابی (خنثی‌سازی کامل) */
+function buildBalancedEquation(){
+  const sys = computeSystem();
+  const { a,b } = sys;
+  const p = a.protons;
+  const bOH = b.OH_per_mol || 1;
+
+  // نسبت p / bOH را به ساده‌ترین کسر تبدیل کن
+  let num = p, den = bOH;
+  const g1 = gcd(num, den);
+  num = num / g1; den = den / g1; // base_coeff = num, acid_coeff = den
+  const acid_coeff = den;
+  const base_coeff = num;
+  const water_coeff = acid_coeff * p;
+
+  const acidKey = acidSelect.value;
+  const baseKey = baseSelect.value;
+  let salt = (saltMap[acidKey] && saltMap[acidKey][baseKey]) || '';
+
+  // اگر در جدول نبود، یک نام ساده بساز
+  if(!salt){
+    const anionNames = { HCl:'Cl', HNO3:'NO3', CH3COOH:'CH3COO', H2SO4:'SO4', H3PO4:'PO4' };
+    const anionCharge = { HCl:1, HNO3:1, CH3COOH:1, H2SO4:2, H3PO4:3 }[acidKey] || p;
+    const cation = b.cation ? b.cation.formula : 'M';
+    const cationCharge = b.cation ? b.cation.charge : 1;
+    const g2 = gcd(anionCharge, cationCharge);
+    const cationCount = anionCharge / g2;
+    const anionCount = cationCharge / g2;
+    const anion = anionNames[acidKey] || acidKey;
+    // فرمت نشانه‌گذاری ساده: کاتیون سپس آنیون (برای نمایش)
+    const anionPart = anionCount>1 && anion.length>1 ? `${anion}(${anionCount})` : `${anion}${anionCount>1?anionCount:''}`;
+    salt = `${cation}${cationCount>1?cationCount:''}${anionPart}`;
+  }
+
+  // قالب‌بندی برای نمایش (زیرنویس ارقام در صورت نیاز)
+  const acidF = a.formula.replace(/(\d)/g,'<sub>$1</sub>');
+  const baseF = b.formula.replace(/(\d)/g,'<sub>$1</sub>');
+  const saltF = salt;
+  const waterF = 'H₂O';
+
+  function term(coef, formula){ if(coef<=0) return ''; if(coef===1) return formula; return `${coef} ${formula}`; }
+
+  const left = [ term(acid_coeff, acidF), term(base_coeff, baseF) ].filter(Boolean).join(' + ');
+  const right = [ term(1, saltF), term(water_coeff, waterF) ].filter(Boolean).join(' + ');
+  const eq = `${left} → ${right}`;
+  return { eq, salt: saltF, acid_coeff, base_coeff, water_coeff };
+}
+
+/* رسم نمودار (نقشه‌نگاری ساده با canvas) */
+function drawChart(points, V_eq, highlightV=null){
+  const ctx = chartCtx;
+  const canvas = titrationChart;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const DPR = window.devicePixelRatio || 1;
+  if(canvas.width !== canvas.clientWidth * DPR || canvas.height !== canvas.clientHeight * DPR){
+    canvas.width = canvas.clientWidth * DPR;
+    canvas.height = canvas.clientHeight * DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  const pad = {left:56, right:18, top:18, bottom:56};
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  const xs = points.map(p=>p.v);
+  const ys = points.map(p=>p.pH);
+  const xMin = 0;
+  const xMax = Math.max(...xs) || 100;
+
+  ctx.fillStyle = 'rgba(255,255,255,0.02)';
+  ctx.fillRect(pad.left, pad.top, plotW, plotH);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  ctx.font = '12px system-ui';
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  for(let p=0;p<=14;p++){
+    const y = pad.top + plotH * (1 - (p - 0) / 14);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, y);
+    ctx.lineTo(pad.left+plotW, y);
+    ctx.stroke();
+    ctx.fillStyle = p===7? 'rgba(139,92,246,1)' : 'rgba(255,255,255,0.55)';
+    ctx.fillText(p.toString(), 10, y+4);
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.textAlign = 'center';
+  ctx.font = '12px system-ui';
+  for(let i=0;i<=6;i++){
+    const xVal = xMin + (xMax-xMin)*i/6;
+    const x = pad.left + plotW * (i/6);
+    ctx.fillText(xVal.toFixed(1) + ' mL', x, pad.top+plotH+18);
+    ctx.beginPath();
+    ctx.moveTo(x, pad.top);
+    ctx.lineTo(x, pad.top+plotH);
+    ctx.strokeStyle = 'rgba(255,255,255,0.02)';
+    ctx.stroke();
+  }
+
+  // منحنی
+  ctx.beginPath();
+  for(let i=0;i<points.length;i++){
+    const p = points[i];
+    const x = pad.left + plotW * (p.v - xMin) / (xMax - xMin);
+    const y = pad.top + plotH * (1 - (p.pH - 0) / 14);
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  const sys = computeSystem();
+  const acidColor = sys.a.colorStart || '#ff5a5f';
+  const baseColor = sys.b.colorStart || '#2f80ed';
+  const grad = ctx.createLinearGradient(pad.left,0,pad.left+plotW,0);
+  grad.addColorStop(0, acidColor);
+  grad.addColorStop(1, baseColor);
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // خطوط نقاط معادل و نیمه‌معادل
+  V_eq.forEach((veq, idx)=>{
+    if(veq <= xMax){
+      const x = pad.left + plotW * (veq - xMin) / (xMax - xMin);
+      ctx.beginPath();
+      ctx.moveTo(x, pad.top);
+      ctx.lineTo(x, pad.top+plotH);
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.setLineDash([6,6]);
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '12px system-ui';
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillText(`نقطهٔ معادل ${idx+1}`, x, pad.top-6);
+
+      const half = pad.left + plotW * ((veq/2) - xMin) / (xMax - xMin);
+      ctx.beginPath();
+      ctx.moveTo(half, pad.top);
+      ctx.lineTo(half, pad.top+plotH);
+      ctx.strokeStyle = 'rgba(139,92,246,0.22)';
+      ctx.setLineDash([3,6]);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(139,92,246,0.9)';
+      ctx.fillText(`نیمه‌معادل ${idx+1}`, half, pad.top-6);
+    }
+  });
+
+  // خط pH=7
+  const y7 = pad.top + plotH * (1 - 7/14);
+  ctx.beginPath();
+  ctx.moveTo(pad.left, y7);
+  ctx.lineTo(pad.left+plotW, y7);
+  ctx.strokeStyle = 'rgba(139,92,246,0.18)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  if(highlightV !== null){
+    // نقطه‌ی نزدیک به highlightV
+    let nearest = points.reduce((best,p)=> Math.abs(p.v - highlightV) < Math.abs(best.v - highlightV) ? p : best, points[0]);
+    const x = pad.left + plotW * (nearest.v - xMin) / (xMax - xMin);
+    const y = pad.top + plotH * (1 - (nearest.pH - 0) / 14);
+    ctx.beginPath();
+    ctx.arc(x,y,6,0,Math.PI*2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle = 'rgba(34,197,94,1)';
+    ctx.fill();
+    const label = `${nearest.v.toFixed(2)} mL — pH ${nearest.pH.toFixed(2)}`;
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(x+10, y-28, ctx.measureText(label).width+12, 22);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(label, x+16, y-12);
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.textAlign = 'left';
+  ctx.fillText('pH', 8, 12);
+  ctx.textAlign = 'center';
+  ctx.fillText('حجم باز افزوده (mL)', pad.left + plotW/2, pad.top + plotH + 40);
+}
+
+/* محاسبات کامل و به‌روزرسانی نمایش‌ها */
+function computeAndDraw(runButtonPressed=false){
+  updateSummaries();
+  const { points, V_eq } = computeCurve();
+  const highlightV = Number(baseVol.value);
+  drawChart(points, V_eq, highlightV);
+
+  const pH_here = computePH_for_volume(Number(baseVol.value));
+  phVal.textContent = pH_here.toFixed(2);
+
+  const eqobj = buildBalancedEquation();
+  equationDisplay.innerHTML = `<div style="font-weight:700;margin-bottom:8px">معادلهٔ واکنش موازنه‌شده (خنثی‌سازیِ کامل — ضرایب کتابی)</div>
+    <div style="font-size:15px">${eqobj.eq}</div>`;
+
+  const sys = computeSystem();
+  const { a,b, n_acid_mol } = sys;
+  const Vb_current_mL = Number(baseVol.value);
+  const Vb_current = mLtoL(Vb_current_mL);
+  const n_base_mol = sys.Cb * Vb_current;
+  const equivalents_OH = n_base_mol * (b.strong ? (b.OH_per_mol||1) : 1);
+  const reacted_protons = Math.min(equivalents_OH, n_acid_mol * a.protons);
+
+  const saltName = eqobj.salt;
+  const acidType = (a.Ka[0] >= 1e6) ? 'اسید قوی' : (a.protons>1 ? 'اسید چندپروتیک/ضعیف' : 'اسید ضعیف');
+  const baseType = b.strong ? 'باز قوی' : 'باز ضعیف';
+
+  finalResult.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div class="muted">نوع اسید</div><div style="font-weight:700">${a.name} — ${acidType}</div></div>
+      <div><div class="muted">نوع باز</div><div style="font-weight:700">${b.name} — ${baseType}</div></div>
+    </div>
+    <hr style="opacity:0.06;border:none;margin:8px 0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.02),transparent)">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+      <div>
+        <div class="muted">نمک حاصل (خنثی‌سازی کامل)</div>
+        <div style="font-weight:700;margin-top:6px">${saltName}</div>
+      </div>
+      <div style="text-align:left">
+        <div class="muted">pH نهایی (حجم افزوده ${Vb_current_mL.toFixed(2)} mL)</div>
+        <div style="font-weight:700;font-size:18px;margin-top:6px">${pH_here.toFixed(2)}</div>
+      </div>
+    </div>
+  `;
+
+  let eqsText = (computeSystem().V_eq || []).map((v,idx)=> `Vₑ${idx+1} = ${v.toFixed(2)} mL`).join(' ، ');
+  eqInfo.textContent = eqsText;
+}
+
+function computePointOnly(){
+  const pH_here = computePH_for_volume(Number(baseVol.value));
+  phVal.textContent = pH_here.toFixed(2);
+  computeAndDraw(false);
+}
+
+/* مقداردهی اولیه و کشیدن اولیه */
+acidConcNumber.value = acidConcRange.value;
+acidVolNumber.value = acidVolRange.value;
+baseConcNumber.value = baseConcRange.value;
+baseVolVal.textContent = Number(baseVol.value).toFixed(1);
+computeAndDraw(true);
+
+</script>
+</body>
+</html>
